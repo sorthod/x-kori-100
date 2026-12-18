@@ -700,7 +700,7 @@ export class LandmarkController {
       const isHovered = isStep3 && id === this.hoveredId;
 
       const color = isSelected
-        ? '#FACC15'
+        ? '#FDE047'
         : isHovered
           ? '#38BDF8'
           : '#F43F5E';
@@ -712,7 +712,7 @@ export class LandmarkController {
         ctx.save();
         ctx.beginPath();
         ctx.arc(screenPt.x, screenPt.y, 11, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.88)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
@@ -743,23 +743,31 @@ export class LandmarkController {
       ctx.restore();
 
       ctx.save();
-      ctx.font = isSelected ? '600 11px ui-monospace, monospace' : '500 10.5px ui-monospace, monospace';
+      ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
       const textWidth = ctx.measureText(labelText).width;
-      const padX = 4;
-      const boxH = 15;
-      const boxX = screenPt.x + 8;
+      const padX = 5;
+      const boxH = 18;
+      const boxX = screenPt.x + 9;
       const boxY = screenPt.y - boxH - 4;
 
-      ctx.fillStyle = isSelected ? 'rgba(18, 18, 18, 0.92)' : 'rgba(18, 18, 18, 0.78)';
-      ctx.strokeStyle = isSelected ? '#FACC15' : 'rgba(244, 63, 94, 0.65)';
+      ctx.fillStyle = isSelected ? 'rgba(15, 18, 22, 0.94)' : 'rgba(15, 18, 22, 0.90)';
+      ctx.strokeStyle = isSelected
+        ? '#FDE047'
+        : isHovered
+          ? '#38BDF8'
+          : 'rgba(244, 63, 94, 0.75)';
       ctx.lineWidth = 1;
 
       ctx.beginPath();
-      ctx.roundRect(boxX, boxY, textWidth + padX * 2, boxH, 3);
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(boxX, boxY, textWidth + padX * 2, boxH, 3);
+      } else {
+        ctx.rect(boxX, boxY, textWidth + padX * 2, boxH);
+      }
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = isSelected ? '#FEF08A' : '#E4E4E4';
+      ctx.fillStyle = isSelected ? '#FEF08A' : '#F8FAFC';
       ctx.textBaseline = 'middle';
       ctx.fillText(labelText, boxX + padX, boxY + boxH / 2 + 0.5);
       ctx.restore();

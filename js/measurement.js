@@ -1991,7 +1991,7 @@ export class MeasurementController {
     const visMap = this._ensureSetLineVisibility(setName, lines);
 
     ctx.save();
-    ctx.strokeStyle = dimmed ? 'rgba(56, 189, 248, 0.25)' : 'rgba(56, 189, 248, 0.65)';
+    ctx.strokeStyle = dimmed ? 'rgba(56, 189, 248, 0.25)' : 'rgba(56, 189, 248, 0.78)';
     ctx.lineWidth = 1.25;
     ctx.setLineDash([]);
 
@@ -2020,16 +2020,24 @@ export class MeasurementController {
     if (!geom || (!geom.lines.length && !geom.anchor)) return;
 
     ctx.save();
-
-    ctx.strokeStyle = '#FFD60A';
-    ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.setLineDash([]);
 
     for (const [p1, p2] of geom.lines) {
       const s1 = this.canvasCtrl.imageToScreen(p1[0], p1[1]);
       const s2 = this.canvasCtrl.imageToScreen(p2[0], p2[1]);
+
+      // 밝은/반전 영상 시인성 확보용 어두운 외곽선(Casing)
       ctx.beginPath();
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.78)';
+      ctx.lineWidth = 4.4;
+      ctx.moveTo(s1.x, s1.y);
+      ctx.lineTo(s2.x, s2.y);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.strokeStyle = '#FDE047';
+      ctx.lineWidth = 2.4;
       ctx.moveTo(s1.x, s1.y);
       ctx.lineTo(s2.x, s2.y);
       ctx.stroke();
@@ -2047,7 +2055,7 @@ export class MeasurementController {
 
       const radius = 26;
       ctx.beginPath();
-      ctx.fillStyle = 'rgba(255, 214, 10, 0.16)';
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.16)';
       ctx.moveTo(sv.x, sv.y);
       ctx.arc(sv.x, sv.y, radius, a1, a1 + diff, diff < 0);
       ctx.closePath();
@@ -2081,6 +2089,14 @@ export class MeasurementController {
         const lvy = (ly / lLen) * sz;
 
         ctx.beginPath();
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+        ctx.lineWidth = 3.2;
+        ctx.moveTo(sf.x + pvx, sf.y + pvy);
+        ctx.lineTo(sf.x + pvx + lvx, sf.y + pvy + lvy);
+        ctx.lineTo(sf.x + lvx, sf.y + lvy);
+        ctx.stroke();
+
+        ctx.beginPath();
         ctx.strokeStyle = '#FDE047';
         ctx.lineWidth = 1.5;
         ctx.moveTo(sf.x + pvx, sf.y + pvy);
@@ -2095,7 +2111,7 @@ export class MeasurementController {
       const valText = result
         ? `${result.name}: ${this._formatValueWithUnit(result.value, result.unit)}`
         : stdId;
-      this._drawBadge(ctx, sa.x + 8, sa.y - 10, valText, '#FFD60A', 'rgba(18, 18, 18, 0.92)');
+      this._drawBadge(ctx, sa.x + 8, sa.y - 10, valText, '#FEF08A', 'rgba(15, 18, 22, 0.92)', '#FDE047');
     }
 
     ctx.restore();
@@ -2138,9 +2154,6 @@ export class MeasurementController {
 
   _drawProfilogramPolygon(ctx, pts, colorHex, lineWidth, dashPattern, refLine, baseAlpha = 1.0, originPt = '') {
     ctx.save();
-    ctx.globalAlpha = baseAlpha;
-    ctx.strokeStyle = colorHex;
-    ctx.lineWidth = lineWidth;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.setLineDash(dashPattern);
@@ -2158,19 +2171,39 @@ export class MeasurementController {
         ctx.lineTo(sp.x, sp.y);
       }
     }
-    if (started) ctx.stroke();
+    if (started) {
+      // 어두운 외곽선(Casing) 우선 렌더링
+      ctx.save();
+      ctx.globalAlpha = baseAlpha * 0.85;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.lineWidth = lineWidth + 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.globalAlpha = baseAlpha;
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
 
     const drawSeg = (k1, k2, width, dash, relAlpha = 1.0) => {
       if (!pts[k1] || !pts[k2]) return;
       const s1 = this.canvasCtrl.imageToScreen(pts[k1][0], pts[k1][1]);
       const s2 = this.canvasCtrl.imageToScreen(pts[k2][0], pts[k2][1]);
       ctx.save();
-      ctx.globalAlpha = baseAlpha * relAlpha;
-      ctx.lineWidth = width;
       ctx.setLineDash(dash);
       ctx.beginPath();
       ctx.moveTo(s1.x, s1.y);
       ctx.lineTo(s2.x, s2.y);
+
+      ctx.globalAlpha = baseAlpha * relAlpha * 0.85;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.lineWidth = width + 2;
+      ctx.stroke();
+
+      ctx.globalAlpha = baseAlpha * relAlpha;
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = width;
       ctx.stroke();
       ctx.restore();
     };
@@ -2186,6 +2219,7 @@ export class MeasurementController {
       drawSeg('S', 'N', Math.max(1.1, lineWidth * 0.75), [5, 4], 0.65);
     }
 
+    ctx.globalAlpha = baseAlpha;
     ctx.setLineDash([]);
     for (const molar of ['UMMC', 'LMMC']) {
       if (!pts[molar]) continue;
@@ -2233,7 +2267,7 @@ export class MeasurementController {
     ctx.restore();
   }
 
-  _drawBadge(ctx, x, y, text, textColor, bgColor) {
+  _drawBadge(ctx, x, y, text, textColor = '#FEF08A', bgColor = 'rgba(15, 18, 22, 0.92)', borderColor = '#FDE047') {
     ctx.save();
     ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif';
     const padX = 7;
@@ -2244,10 +2278,14 @@ export class MeasurementController {
     const by = clamp(y - h * 0.5, 6, Math.max(6, this.canvasCtrl.cssHeight - this.canvasCtrl.hudHeight - h - 6));
 
     ctx.fillStyle = bgColor;
-    ctx.strokeStyle = textColor;
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(bx, by, w, h, 3);
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(bx, by, w, h, 3);
+    } else {
+      ctx.rect(bx, by, w, h);
+    }
     ctx.fill();
     ctx.stroke();
 

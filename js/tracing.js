@@ -18,7 +18,7 @@ export const TRACING_SECTIONS = [
     id: 'section_3',
     code: 'SECTION 3',
     title: 'Maxilla & Midface',
-    color: '#A78BFA'
+    color: '#C084FC'
   },
   {
     id: 'section_4',
@@ -173,7 +173,7 @@ export const TRACING_STRUCTURES = [
     kind: 'line',
     name: 'Nasal bone',
     defaultMode: 'single',
-    color: '#A78BFA'
+    color: '#C084FC'
   },
   {
     code: '2',
@@ -182,7 +182,7 @@ export const TRACING_STRUCTURES = [
     kind: 'line',
     name: 'Orbit',
     defaultMode: 'bilateral',
-    color: '#A78BFA'
+    color: '#C084FC'
   },
   {
     code: '3',
@@ -191,7 +191,7 @@ export const TRACING_STRUCTURES = [
     kind: 'line',
     name: 'Key ridge',
     defaultMode: 'bilateral',
-    color: '#A78BFA'
+    color: '#C084FC'
   },
   {
     code: '4',
@@ -200,7 +200,7 @@ export const TRACING_STRUCTURES = [
     kind: 'line',
     name: 'Pt fissure (Pterygomaxillary fissure)',
     defaultMode: 'bilateral',
-    color: '#A78BFA'
+    color: '#C084FC'
   },
   {
     code: '5-1',
@@ -209,7 +209,7 @@ export const TRACING_STRUCTURES = [
     kind: 'line',
     name: 'Palatal outline - Anterior (Pr–A–ANS)',
     defaultMode: 'single',
-    color: '#A78BFA'
+    color: '#C084FC'
   },
   {
     code: '5-2',
@@ -218,7 +218,7 @@ export const TRACING_STRUCTURES = [
     kind: 'line',
     name: 'Palatal outline - Floor (ANS–PNS)',
     defaultMode: 'single',
-    color: '#A78BFA'
+    color: '#C084FC'
   },
   {
     code: '5-3',
@@ -227,7 +227,7 @@ export const TRACING_STRUCTURES = [
     kind: 'line',
     name: 'Palatal outline - Palatal (PNS–PPr)',
     defaultMode: 'single',
-    color: '#A78BFA'
+    color: '#C084FC'
   },
 
   // SECTION 4: Mandible
@@ -2262,9 +2262,6 @@ export class TracingController {
     if (!imgPoints || imgPoints.length < 2) return;
 
     ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lineWidth;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     if (dashed) {
@@ -2280,6 +2277,16 @@ export class TracingController {
       const sp = this.canvasCtrl.imageToScreen(imgPoints[i].x, imgPoints[i].y);
       ctx.lineTo(sp.x, sp.y);
     }
+
+    // 밝은 치아·피질골 및 반전 영상에서도 선이 묻히지 않도록 어두운 외곽선(Casing) 우선 렌더링
+    ctx.globalAlpha = alpha * 0.85;
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.70)';
+    ctx.lineWidth = lineWidth + 2;
+    ctx.stroke();
+
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
     ctx.stroke();
     ctx.restore();
   }
@@ -2306,10 +2313,10 @@ export class TracingController {
       ctx.save();
       ctx.beginPath();
       ctx.arc(sp.x, sp.y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = isSelected ? '#FACC15' : color;
+      ctx.fillStyle = isSelected ? '#FDE047' : color;
       ctx.fill();
       ctx.lineWidth = isSelected || isHovered ? 2 : 1.2;
-      ctx.strokeStyle = isSelected ? '#E4E4E4' : '#121212';
+      ctx.strokeStyle = isSelected ? '#FFFFFF' : '#121212';
       ctx.stroke();
       ctx.restore();
     }
@@ -2369,16 +2376,32 @@ export class TracingController {
       imgCtx.restore();
     });
 
-    // 치아 라벨 표시 (U1, L1, U6, L6)
+    // 치아 라벨 표시 (U1, L1, U6, L6 · 공통 고대비 박스 규격)
     const centerScr = this.canvasCtrl.imageToScreen(tpl.x, tpl.y);
+    const labelW = 28;
+    const labelH = 18;
+    const labelX = centerScr.x - labelW / 2;
+    const labelY = centerScr.y - labelH / 2;
+
     ctx.save();
-    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, sans-serif';
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(18, 18, 18, 0.78)';
-    ctx.fillRect(centerScr.x - 13, centerScr.y - 8, 26, 16);
-    ctx.fillStyle = strokeColor;
-    ctx.fillText(item.toothCode, centerScr.x, centerScr.y);
+    ctx.fillStyle = 'rgba(15, 18, 22, 0.90)';
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(labelX + 0.5, labelY + 0.5, labelW - 1, labelH - 1, 3);
+    } else {
+      ctx.rect(labelX + 0.5, labelY + 0.5, labelW - 1, labelH - 1);
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillText(item.toothCode, centerScr.x, centerScr.y + 0.5);
     ctx.restore();
 
     if (showHandles && isActive) {
@@ -2397,7 +2420,7 @@ export class TracingController {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.strokeStyle = '#FACC15';
+      ctx.strokeStyle = '#FDE047';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(handles.topMidScreen.x, handles.topMidScreen.y);
@@ -2407,7 +2430,7 @@ export class TracingController {
       const isRotHover = this.hoveredTemplateHit?.part === 'rotate';
       ctx.beginPath();
       ctx.arc(handles.rotateScreen.x, handles.rotateScreen.y, isRotHover ? 7 : 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#FACC15';
+      ctx.fillStyle = '#FDE047';
       ctx.fill();
       ctx.lineWidth = 1.6;
       ctx.strokeStyle = '#121212';

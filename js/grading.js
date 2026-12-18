@@ -1440,6 +1440,36 @@ export class GradingController {
     }
   }
 
+  _drawGhostLabelPill(ctx, x, y, text, borderColor, textColor) {
+    if (!text) return;
+    ctx.save();
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const padX = 5;
+    const boxH = 18;
+    const boxW = ctx.measureText(text).width + padX * 2;
+    const bx = x;
+    const by = y - boxH / 2;
+
+    ctx.fillStyle = 'rgba(15, 18, 22, 0.90)';
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(bx + 0.5, by + 0.5, boxW - 1, boxH - 1, 3);
+    } else {
+      ctx.rect(bx + 0.5, by + 0.5, boxW - 1, boxH - 1);
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = textColor;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + padX, by + boxH / 2 + 0.5);
+    ctx.restore();
+  }
+
   _drawTrackAGhost(ctx, student, stuCoords) {
     const keyCoords = this._buildNormalizedCoordMap(this.answerKey.landmarks);
     const refMmPerPx = this.answerKey.calibration?.mmPerPx || student.calibration?.mmPerPx || null;
@@ -1449,8 +1479,6 @@ export class GradingController {
 
     const ghostLines = this._extractPolylinesFromTracings(this.answerKey.tracings);
     if (ghostLines.length > 0) {
-      ctx.strokeStyle = '#22D3EE';
-      ctx.lineWidth = 2.0;
       ctx.setLineDash([6, 4]);
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
@@ -1462,6 +1490,14 @@ export class GradingController {
           if (i === 0) ctx.moveTo(sp.x, sp.y);
           else ctx.lineTo(sp.x, sp.y);
         });
+
+        // 밝은/반전 영상 시인성 확보용 어두운 외곽선(Casing)
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.lineWidth = 4.0;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#22D3EE';
+        ctx.lineWidth = 2.0;
         ctx.stroke();
       }
       ctx.setLineDash([]);
@@ -1479,15 +1515,14 @@ export class GradingController {
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, sans-serif';
-      ctx.fillStyle = '#6EE7B7';
-      ctx.fillText(lmId, sp.x + 6, sp.y - 5);
+      this._drawGhostLabelPill(ctx, sp.x + 7, sp.y - 11, lmId, '#10B981', '#6EE7B7');
     }
 
     ctx.restore();
 
     if (this.showErrorVectors) {
       ctx.save();
+      ctx.lineCap = 'round';
       for (const [lmId, kPt] of Object.entries(keyCoords)) {
         if (['St', 'ADP', 'PDP', 'CC'].includes(lmId)) continue;
         const sPt = stuCoords[lmId];
@@ -1501,11 +1536,16 @@ export class GradingController {
         const ss = this.canvasCtrl.imageToScreen(sPt[0], sPt[1]);
         const sk = this.canvasCtrl.imageToScreen(kPt[0], kPt[1]);
 
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(ss.x, ss.y);
         ctx.lineTo(sk.x, sk.y);
+
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.lineWidth = 3.6;
+        ctx.stroke();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
         ctx.stroke();
       }
       ctx.restore();
@@ -1536,9 +1576,7 @@ export class GradingController {
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, sans-serif';
-      ctx.fillStyle = '#FCA5A5';
-      ctx.fillText(`${lmId}'`, sc.x + 7, sc.y - 6);
+      this._drawGhostLabelPill(ctx, sc.x + 8, sc.y - 12, `${lmId}'`, '#EF4444', '#FCA5A5');
     }
     ctx.restore();
   }
@@ -1550,6 +1588,15 @@ export class GradingController {
 
     const headLen = Math.min(10, len * 0.45);
     ctx.save();
+    ctx.lineCap = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+    ctx.lineWidth = width + 2;
+    ctx.stroke();
+
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = width;

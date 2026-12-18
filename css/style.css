@@ -43,7 +43,7 @@
   --color-warn: #F59E0B;
   --color-danger: #EF4444;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -51,6 +51,8 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #383838 #121212;
 }
 
 html,
@@ -171,12 +173,13 @@ input[type="range"]::-moz-range-thumb {
   height: 28px;
   padding: 0 9px;
   border-radius: 3px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-color);
   background-color: var(--bg-surface);
+  font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
+  letter-spacing: 0.04em;
+  color: var(--accent);
   white-space: nowrap;
 }
 
@@ -520,10 +523,17 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .zoom-readout {
-  min-width: 42px;
-  text-align: center;
-  font-size: 11px;
-  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 26px;
+  padding: 0 6px;
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  font-size: 11.5px;
+  color: var(--text-primary);
 }
 
 /* =========================================================
@@ -718,7 +728,7 @@ input[type="range"]::-moz-range-thumb {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-width: 280px;
+  min-width: 320px;
 }
 
 .step-panel {
@@ -1792,25 +1802,31 @@ input[type="range"]::-moz-range-thumb {
   vertical-align: middle;
 }
 
+.meas-table tbody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
 /* 4단계 계측·정상치 5열 컴팩트 테이블 */
 #meas-table {
-  font-size: 11px;
+  font-size: 11.5px;
 }
 
 #meas-table thead th,
 #meas-table tbody td {
-  padding: 5px 4px;
+  padding: 5px 5px;
 }
 
 .meas-row {
   cursor: pointer;
 }
 
-.meas-row:hover {
+.meas-row:hover,
+.meas-table tbody tr.meas-row:hover {
   background-color: var(--bg-surface);
 }
 
-.meas-row.selected {
+.meas-row.selected,
+.meas-table tbody tr.meas-row.selected {
   background-color: var(--accent-muted);
 }
 
