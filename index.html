@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>x-kori-100 | 2D 측모 두부방사선 계측 교육</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+  <!-- 최상단 헤더 바 (48px) -->
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <div class="app-logo">x-kori-100</div>
+      <div class="student-info">
+        <label class="header-field" for="student-id">
+          <span class="header-field-label">번호</span>
+          <input type="text" id="student-id" class="top-input" placeholder="학번/번호" aria-label="번호">
+        </label>
+        <label class="header-field" for="student-name">
+          <span class="header-field-label">이름</span>
+          <input type="text" id="student-name" class="top-input top-input-name" placeholder="이름" aria-label="이름">
+        </label>
+
+        <span class="header-divider" aria-hidden="true"></span>
+
+        <div class="header-field">
+          <span class="header-field-label">성별</span>
+          <div id="header-sex-toggle" class="seg-toggle" role="group" aria-label="성별 선택">
+            <button type="button" class="seg-btn active" data-sex="F" aria-pressed="true">여</button>
+            <button type="button" class="seg-btn" data-sex="M" aria-pressed="false">남</button>
+          </div>
+        </div>
+
+        <label class="header-field" for="header-age-input">
+          <span class="header-field-label">연령</span>
+          <input type="number" id="header-age-input" class="top-input top-input-age mono-val" value="18.5" min="8.5" max="18.5" step="0.5" aria-label="연령">
+          <span class="header-unit">세</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 중앙 일체형 번호칩 4단계 스텝 바 -->
+    <nav class="step-nav step-bar" aria-label="계측 단계">
+      <button type="button" class="step-btn active" data-step="1">
+        <span class="step-num">1</span>
+        <span>캘리브레이션</span>
+      </button>
+      <button type="button" class="step-btn" data-step="2">
+        <span class="step-num">2</span>
+        <span>트레이싱</span>
+      </button>
+      <button type="button" class="step-btn" data-step="3">
+        <span class="step-num">3</span>
+        <span>계측점 지정</span>
+      </button>
+      <button type="button" class="step-btn" data-step="4">
+        <span class="step-num">4</span>
+        <span>계측·분석</span>
+      </button>
+    </nav>
+
+    <!-- 우측 액션 버튼 -->
+    <div class="top-bar-right">
+      <input type="file" id="input-load-soxs-edu" accept=".soxs_edu,.json" hidden>
+      <button type="button" id="btn-load-work" class="btn btn-outline">불러오기</button>
+      <button type="button" id="btn-temp-save" class="btn btn-secondary">임시 저장</button>
+      <button type="button" id="btn-submit" class="btn btn-primary">저장 및 제출</button>
+      <button type="button" id="btn-instructor" class="btn btn-outline">관리모드</button>
+    </div>
+  </header>
+
+  <!-- 메인 작업 영역 -->
+  <main class="workspace">
+    <!-- 관리모드 전용 좌측 20% 학생 명단 사이드바 -->
+    <aside id="instructor-sidebar" class="instructor-sidebar hidden" aria-label="학생 명단 사이드바">
+      <div class="grading-sidebar-header">
+        <h2 class="grading-sidebar-title">학생 제출 명단</h2>
+        <span id="grading-student-count" class="status-badge status-pending">0명</span>
+      </div>
+
+      <input type="file" id="grading-student-files" accept=".soxs_edu,.json" multiple hidden>
+      <div id="grading-dropzone" class="grading-dropzone" role="button" tabindex="0">
+        <strong>학생 파일(.soxs_edu) 일괄 불러오기</strong><br>
+        클릭 또는 파일을 여기에 드래그 앤 드롭
+      </div>
+
+      <div class="grading-key-actions">
+        <input type="file" id="grading-answer-key-file" accept=".json" hidden>
+        <button type="button" id="btn-load-answer-key" class="btn btn-secondary">정답 파일(answer_key.json) 불러오기</button>
+        <button type="button" id="btn-save-answer-key" class="btn btn-outline">현재 작업을 정답 파일로 저장</button>
+        <div id="grading-answer-key-status" class="grading-key-status">정답 파일 미로드 (트랙 B 동작)</div>
+      </div>
+
+      <div id="grading-student-list" class="grading-student-list" aria-label="학생 목록"></div>
+
+      <div class="panel-footer-hint">
+        <div>학생 전환: 클릭 또는 ↑ / ↓ 방향키</div>
+      </div>
+    </aside>
+
+    <!-- 좌측 72% (관리모드 52%): 영상 툴바 + 캔버스 -->
+    <section class="canvas-section">
+      <!-- 캔버스 상단 영상 툴바 (40px) -->
+      <div class="image-toolbar">
+        <div class="toolbar-group">
+          <input type="file" id="file-input" accept="image/jpeg, image/png" hidden>
+          <button type="button" id="btn-load-image" class="tool-btn tool-btn-accent">이미지 불러오기</button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-group">
+          <label class="slider-label" for="slider-brightness">
+            밝기 <span id="val-brightness" class="mono-val">100%</span>
+          </label>
+          <input type="range" id="slider-brightness" min="20" max="200" value="100" step="1">
+        </div>
+
+        <div class="toolbar-group">
+          <label class="slider-label" for="slider-contrast">
+            대조 <span id="val-contrast" class="mono-val">100%</span>
+          </label>
+          <input type="range" id="slider-contrast" min="20" max="250" value="100" step="1">
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" id="btn-invert" class="tool-btn" aria-pressed="false">반전</button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-group">
+          <button type="button" id="btn-zoom-out" class="tool-btn" title="축소">-</button>
+          <span id="zoom-indicator" class="zoom-readout mono-val">100%</span>
+          <button type="button" id="btn-zoom-in" class="tool-btn" title="확대">+</button>
+          <button type="button" id="btn-zoom-fit" class="tool-btn">화면 맞춤</button>
+          <button type="button" id="btn-reset-view" class="tool-btn">영상 초기화</button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-group" aria-label="오버레이 레이어 토글">
+          <button type="button" id="btn-layer-tracing" class="tool-btn active" aria-pressed="true">트레이싱</button>
+          <button type="button" id="btn-layer-average" class="tool-btn active" aria-pressed="true">평균선</button>
+          <button type="button" id="btn-layer-landmark" class="tool-btn active" aria-pressed="true">랜드마크</button>
+          <button type="button" id="btn-layer-analysis-lines" class="tool-btn active" aria-pressed="true">기준선</button>
+          <button type="button" id="btn-layer-profilogram" class="tool-btn active" aria-pressed="true">프로필로그람</button>
+        </div>
+      </div>
+
+      <!-- 방사선 영상 캔버스 영역 -->
+      <div id="canvas-container" class="canvas-container">
+        <canvas id="ceph-canvas"></canvas>
+
+        <!-- 빈 상태 카드 오버레이 -->
+        <div id="canvas-empty-state" class="canvas-empty-state">
+          <div class="empty-card">
+            <p class="empty-title">측모 두부방사선 영상이 로드되지 않았습니다</p>
+            <p class="empty-desc">JPG 또는 PNG 형식의 측모 두부방사선 영상을 불러와 계측 실습을 시작하세요.</p>
+            <button type="button" id="btn-empty-load" class="btn btn-primary">이미지 파일 선택</button>
+            <p class="empty-drop-hint">또는 이미지 파일을 이 영역으로 드래그 앤 드롭하세요.</p>
+          </div>
+        </div>
+
+        <!-- 캔버스 우측 하단 토스트 알림 컨테이너 -->
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+        <!-- 캔버스 하단 26px HUD 바 -->
+        <div id="canvas-hud-bar" role="status" aria-live="polite">
+          <div class="hud-left">
+            <span id="hud-mode-badge">1. 캘리브레이션</span>
+            <span id="hud-hint">방사선 영상을 불러온 뒤 기준 자의 두 끝점(P1, P2)을 클릭하세요.</span>
+          </div>
+          <span id="hud-scale-info" class="mono-val">축척: 미보정</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 우측 28%: 단계별 인스펙터 패널 + 관리모드 채점 패널 -->
+    <aside class="inspector-panel">
+      <!-- 1단계: 캘리브레이션 -->
+      <div class="step-panel active" data-step-panel="1">
+        <div class="panel-header">
+          <h2 class="panel-title">1. 캘리브레이션 (Calibration)</h2>
+          <span id="cal-status-badge" class="status-badge status-pending">미완료</span>
+        </div>
+
+        <div class="panel-section">
+          <p class="guide-text">
+            방사선 영상 내 기준 자(Ruler)의 두 끝점(P1, P2)을 클릭하여 지정하십시오.<br>
+            지정된 점은 드래그하거나 방향키(1px, Shift 5px)로 미세 이동할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-subtitle">기준점 좌표 (원본 픽셀)</h3>
+          <div class="data-grid">
+            <div class="data-row">
+              <span class="data-label">점 P1</span>
+              <span id="cal-p1-coord" class="data-value mono-val">미지정</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">점 P2</span>
+              <span id="cal-p2-coord" class="data-value mono-val">미지정</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">픽셀 거리</span>
+              <span id="cal-px-dist" class="data-value mono-val">- px</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3 class="section-subtitle">실제 길이 및 축척 계산</h3>
+          <div class="form-field">
+            <label for="cal-real-length" class="field-label">기준 자 실제 길이 (mm)</label>
+            <input type="number" id="cal-real-length" class="field-input mono-val" value="10" min="0.1" step="0.1">
+          </div>
+
+          <div class="result-box">
+            <span class="result-label">계산된 축척 (mm/px)</span>
+            <span id="cal-mm-per-px" class="result-value mono-val">-</span>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button type="button" id="btn-cal-reset" class="btn btn-secondary btn-full">기준점 재지정</button>
+        </div>
+
+        <div class="step-next-bar">
+          <button type="button" id="btn-go-step-2" class="btn btn-primary btn-next-step">2단계 트레이싱으로 이동 →</button>
+          <div class="panel-footer-hint">
+            <div>확대/축소: 마우스 휠 · 화면 이동: 우클릭 / Space+드래그</div>
+            <div>삭제: Alt+클릭 / Delete · 초기화: 기준선 더블클릭</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2단계: 라인 트레이싱 및 양측 평균선 -->
+      <div class="step-panel" data-step-panel="2">
+        <div class="panel-header">
+          <h2 class="panel-title">2. 트레이싱 (Tracing)</h2>
+          <span id="trace-status-badge" class="status-badge status-pending">0 / 32</span>
+        </div>
+
+        <div class="panel-section">
+          <div class="trace-active-box">
+            <div id="trace-active-name" class="trace-active-title">구조물을 선택하세요</div>
+            <p id="trace-active-hint" class="trace-active-hint">
+              목록에서 구조물을 선택하면 캔버스에서 곡선 작도 또는 치아 템플릿 배치를 시작합니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="data-grid">
+            <div class="data-row">
+              <span class="data-label">상태 / 제어점</span>
+              <span id="trace-point-count" class="data-value mono-val">-</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">선택 좌표</span>
+              <span id="trace-selected-coord" class="data-value mono-val">미선택</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <div class="trace-action-row">
+            <button type="button" id="btn-trace-finish" class="btn btn-primary" disabled>선 완료</button>
+            <button type="button" id="btn-trace-undo-point" class="btn btn-secondary" disabled>점 취소</button>
+            <button type="button" id="btn-trace-redraw" class="btn btn-secondary" disabled>다시 그리기</button>
+            <button type="button" id="btn-trace-delete" class="btn btn-outline" disabled>삭제</button>
+          </div>
+        </div>
+
+        <div class="trace-list-section">
+          <h3 class="section-subtitle">해부학적 구조물 목록 (Section 1~5)</h3>
+
+          <!-- Section 1~4용 작도 모드 토글 바 -->
+          <div id="trace-mode-bar" class="trace-mode-bar">
+            <div class="trace-mode-header">
+              <span class="trace-mode-label">작도 모드</span>
+              <span id="trace-mode-suggest-note" class="trace-mode-note">구조물 선택 시 자동 제안</span>
+            </div>
+            <div class="trace-mode-toggle" role="group" aria-label="트레이싱 작도 모드">
+              <button type="button" class="trace-mode-btn active" id="btn-trace-mode-single" data-mode="single" aria-pressed="true">단일선</button>
+              <button type="button" class="trace-mode-btn" id="btn-trace-mode-bilateral" data-mode="bilateral" aria-pressed="false">2선 평균</button>
+            </div>
+          </div>
+
+          <!-- Section 5 치아 템플릿 전용 반전 바 -->
+          <div id="trace-flip-bar" class="trace-flip-bar hidden">
+            <div class="trace-mode-header">
+              <span class="trace-mode-label">치아 템플릿 반전</span>
+              <span id="trace-flip-status" class="trace-mode-note">기본 방향</span>
+            </div>
+            <div class="trace-flip-row">
+              <button type="button" id="btn-tooth-flip-h" class="btn btn-secondary trace-flip-btn" aria-pressed="false">좌우 반전</button>
+              <button type="button" id="btn-tooth-flip-v" class="btn btn-secondary trace-flip-btn" aria-pressed="false">상하 반전</button>
+            </div>
+          </div>
+
+          <!-- 단일 5개 섹션 아코디언 컨테이너 -->
+          <div id="tracing-accordion" class="trace-accordion-scroll" aria-label="트레이싱 구조물 목록"></div>
+        </div>
+
+        <div class="step-next-bar">
+          <button type="button" id="btn-go-step-3" class="btn btn-primary btn-next-step">3단계 계측점 지정으로 이동 →</button>
+          <div class="panel-footer-hint">
+            <div>완료: 더블클릭/Enter · 취소: Backspace/Cmd+Z · 삽입: 곡선 더블클릭</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3단계: 계측점 지정 및 해부학적 정의 가이드 -->
+      <div class="step-panel" data-step-panel="3">
+        <div class="panel-header">
+          <h2 class="panel-title">3. 계측점 지정 (Landmark)</h2>
+          <div class="landmark-badge-group">
+            <span id="landmark-status-badge" class="status-badge status-pending">필수 0 / 25</span>
+            <span id="landmark-optional-badge" class="status-badge status-pending status-badge-sub">선택 0 / 13</span>
+          </div>
+        </div>
+
+        <div id="landmark-complete-banner" class="landmark-complete-banner hidden" role="status"></div>
+
+        <div id="landmark-checklist" class="landmark-accordion-scroll" aria-label="랜드마크 체크리스트"></div>
+
+        <!-- 하단 고정: 해부학적 정의 카드 -->
+        <div class="landmark-def-card" aria-live="polite">
+          <div class="landmark-def-header">
+            <div class="landmark-def-title-group">
+              <div id="landmark-def-name-ko" class="landmark-def-name-ko">랜드마크를 선택하세요</div>
+              <div id="landmark-def-name-en" class="landmark-def-name-en"></div>
+            </div>
+            <span id="landmark-def-id" class="landmark-def-id-pill mono-val">-</span>
+          </div>
+
+          <div class="landmark-def-block">
+            <span class="landmark-def-label">해부학적 정의</span>
+            <div id="landmark-def-text-en" class="landmark-def-en hidden"></div>
+            <p id="landmark-def-text" class="landmark-def-body">목록에서 계측점을 선택하면 해부학적 정의가 표시됩니다.</p>
+          </div>
+
+          <div class="landmark-def-block">
+            <span class="landmark-def-label">판독 팁</span>
+            <p id="landmark-def-tip" class="landmark-def-tip">-</p>
+          </div>
+
+          <div class="landmark-def-footer">
+            <span class="landmark-coord-readout">
+              좌표: <strong id="landmark-def-coord" class="mono-val">미지정</strong>
+            </span>
+            <button type="button" id="btn-landmark-delete" class="btn btn-outline" disabled>점 삭제</button>
+          </div>
+        </div>
+
+        <div class="step-next-bar">
+          <button type="button" id="btn-go-step-4" class="btn btn-primary btn-next-step">4단계 계측·분석으로 이동 →</button>
+          <div class="panel-footer-hint">
+            <div>클릭: 배치·자동 이동 · 미세이동: 방향키(1px, Shift 5px) · 삭제: Alt+클릭/Delete</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4단계: 통합 계측·분석 (계측·정상치 / 기준선 / 프로필로그람) -->
+      <div class="step-panel" data-step-panel="4">
+        <div class="panel-header">
+          <h2 class="panel-title">4. 계측·분석 (Analysis)</h2>
+          <div class="analysis-header-badges">
+            <span id="meas-count-badge" class="status-badge status-pending">0 / 0</span>
+            <span id="norm-status-badge" class="status-badge status-pending">-</span>
+          </div>
+        </div>
+
+        <!-- 상단 공통 바 (분석 모음 + 헤더 동기화 성별·연령 요약 칩) -->
+        <div class="analysis-common-bar">
+          <div class="analysis-common-row">
+            <label for="meas-set-select" class="analysis-inline-label">분석 모음</label>
+            <select id="meas-set-select" class="analysis-select"></select>
+          </div>
+          <div class="analysis-common-row">
+            <span class="analysis-inline-label">적용 정상치 기준</span>
+            <span id="analysis-demo-summary" class="analysis-demo-chip mono-val">여(F) · 18.5세</span>
+          </div>
+        </div>
+
+        <!-- 3개 하위 탭 네비게이션 -->
+        <div class="analysis-subtabs" role="tablist" aria-label="계측 분석 하위 탭">
+          <button type="button" class="analysis-subtab-btn active" data-analysis-tab="table" role="tab" aria-selected="true">계측·정상치</button>
+          <button type="button" class="analysis-subtab-btn" data-analysis-tab="lines" role="tab" aria-selected="false">기준선</button>
+          <button type="button" class="analysis-subtab-btn" data-analysis-tab="profilogram" role="tab" aria-selected="false">프로필로그람</button>
+        </div>
+
+        <!-- 하위 탭 1: 계측·정상치 -->
+        <div class="analysis-subpane active" data-analysis-pane="table" role="tabpanel">
+          <div class="analysis-control-row">
+            <label class="analysis-check-label">
+              <input type="checkbox" id="chk-hide-norms">
+              정상치 숨기기
+            </label>
+            <button type="button" id="btn-meas-clear-select" class="btn btn-outline analysis-mini-btn">강조 해제</button>
+          </div>
+
+          <div class="meas-table-wrap">
+            <table id="meas-table" class="meas-table" aria-label="통합 계측 및 정상치 비교 표">
+              <thead>
+                <tr>
+                  <th class="col-name" style="width: 34%;">항목</th>
+                  <th class="col-val" style="width: 17%; text-align: right;">측정</th>
+                  <th class="col-mean" style="width: 17%; text-align: right;">평균</th>
+                  <th class="col-sd" style="width: 15%; text-align: right;">SD</th>
+                  <th class="col-z" style="width: 17%; text-align: right;">편차</th>
+                </tr>
+              </thead>
+              <tbody id="meas-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="panel-footer-hint">
+            <div>행 클릭: 기준선·각도 호·수선 강조 · 편차: ±1σ(기본) / ±1~2σ(주황) / ±2σ 초과(적색)</div>
+          </div>
+        </div>
+
+        <!-- 하위 탭 2: 기준선 -->
+        <div class="analysis-subpane" data-analysis-pane="lines" role="tabpanel">
+          <div class="analysis-control-row">
+            <button type="button" id="btn-lines-all-on" class="btn btn-secondary analysis-half-btn">전체 켜기</button>
+            <button type="button" id="btn-lines-all-off" class="btn btn-outline analysis-half-btn">전체 끄기</button>
+          </div>
+
+          <div id="analysis-lines-list" class="analysis-lines-list" aria-label="기준선 표시 목록"></div>
+
+          <div class="panel-footer-hint">
+            <div>현재 분석 모음의 기준선을 개별적으로 켜고 끌 수 있습니다.</div>
+          </div>
+        </div>
+
+        <!-- 하위 탭 3: 프로필로그람 -->
+        <div class="analysis-subpane" data-analysis-pane="profilogram" role="tabpanel">
+          <div class="prof-control-card">
+            <div class="prof-section-label">중첩 표시 토글</div>
+            <div class="prof-toggle-grid">
+              <label class="analysis-check-label">
+                <input type="checkbox" id="chk-prof-standard" checked>
+                정상치 프로필로그람
+              </label>
+              <label class="analysis-check-label">
+                <input type="checkbox" id="chk-prof-patient" checked>
+                환자 프로필로그람
+              </label>
+            </div>
+          </div>
+
+          <div class="prof-control-card">
+            <div class="prof-section-label">정합 기준 (Registration)</div>
+            <div class="prof-sub-label">기준 평면 (Plane)</div>
+            <div class="prof-ref-toggle" role="group" aria-label="프로필로그람 기준 평면">
+              <button type="button" class="prof-ref-btn active" data-prof-ref="SN" aria-pressed="true">S-N 평면</button>
+              <button type="button" class="prof-ref-btn" data-prof-ref="FH" aria-pressed="false">FH 평면</button>
+            </div>
+            <div class="prof-sub-label">정합 원점 (Origin)</div>
+            <div class="prof-origin-toggle" role="group" aria-label="프로필로그람 정합 원점">
+              <button type="button" class="prof-origin-btn active" data-prof-origin="S" aria-pressed="true">at S</button>
+              <button type="button" class="prof-origin-btn" data-prof-origin="N" aria-pressed="false">at N</button>
+              <button type="button" class="prof-origin-btn" data-prof-origin="Or" aria-pressed="false">at Or</button>
+            </div>
+          </div>
+
+          <div class="prof-control-card">
+            <div class="prof-slider-header">
+              <label for="slider-prof-opacity" class="prof-section-label">정상치 프로필로그람 투명도</label>
+              <span id="val-prof-opacity" class="mono-val prof-opacity-readout">75%</span>
+            </div>
+            <input type="range" id="slider-prof-opacity" class="prof-opacity-slider" min="10" max="100" value="75" step="5">
+          </div>
+
+          <div class="prof-control-card">
+            <div class="prof-legend-row">
+              <span><i class="prof-dot" style="background:#38BDF8;"></i>정상치 (한국인 표준)</span>
+              <span><i class="prof-dot" style="background:#FBBF24;"></i>환자</span>
+            </div>
+            <div id="prof-scale-notice" class="prof-notice">-</div>
+          </div>
+
+          <div class="prof-footer-actions">
+            <button type="button" id="btn-export-png" class="btn btn-primary btn-full">결과 화면 PNG 저장</button>
+            <div class="panel-footer-hint">
+              <div>현재 캔버스(X-ray + 활성 트레이싱·랜드마크·기준선·프로필로그람)를 저장합니다.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 관리모드 전용 우측 채점 패널 -->
+      <div id="instructor-grading-panel" class="step-panel" aria-label="관리모드 채점 패널">
+        <div class="panel-header">
+          <h2 class="panel-title">관리모드 일괄 채점</h2>
+          <span id="grading-track-badge" class="status-badge status-pending">대기</span>
+        </div>
+
+        <div id="grading-active-student" class="grading-active-student">학생을 선택하세요</div>
+
+        <!-- 정답 키 로드 시 트랙 A/B 수동 전환 토글 -->
+        <div id="grading-track-switch" class="grading-track-switch hidden" role="group" aria-label="채점 트랙 수동 전환">
+          <button type="button" class="track-switch-btn active" data-track-override="A" aria-pressed="true">트랙 A · 자동 비교</button>
+          <button type="button" class="track-switch-btn" data-track-override="B" aria-pressed="false">트랙 B · 직접 교정</button>
+        </div>
+
+        <!-- 트랙 A: 고스팅 & 오차 요약 컨트롤 -->
+        <div id="grading-track-a-controls" class="grading-control-box hidden">
+          <div id="grading-cal-error-box" class="grading-cal-summary">
+            <div class="grading-stat-cell">
+              <span class="grading-stat-label">캘리브레이션 오차</span>
+              <strong id="grading-cal-error-value" class="mono-val">-</strong>
+            </div>
+            <div class="grading-stat-cell">
+              <span class="grading-stat-label">평균 랜드마크 오차</span>
+              <strong id="grading-lm-mean-error" class="mono-val">-</strong>
+            </div>
+          </div>
+
+          <div class="analysis-control-row">
+            <label class="slider-label" for="slider-ghost-opacity" style="flex:1;">
+              고스트 투명도 <span id="val-ghost-opacity" class="mono-val">65%</span>
+            </label>
+            <input type="range" id="slider-ghost-opacity" min="0" max="100" value="65" step="5" style="width: 110px;">
+          </div>
+
+          <div class="analysis-control-row">
+            <label class="analysis-check-label">
+              <input type="checkbox" id="chk-error-vectors" checked>
+              오차 벡터선 표시 (학생 → 정답)
+            </label>
+          </div>
+        </div>
+
+        <!-- 트랙 B: 직접 교정 컨트롤 -->
+        <div id="grading-track-b-controls" class="grading-control-box hidden">
+          <div class="analysis-control-row">
+            <button type="button" id="btn-correction-mode" class="btn btn-outline" aria-pressed="false" style="flex:1; font-size:11.5px;">
+              교정 모드 OFF (Alt+드래그)
+            </button>
+            <button type="button" id="btn-clear-corrections" class="btn btn-secondary" style="font-size:11.5px;">초기화</button>
+          </div>
+          <div id="grading-correction-count" class="prof-notice">교정된 점: 0개</div>
+        </div>
+
+        <!-- 오차 / 계측 표 탭 -->
+        <div class="grading-tabs" role="tablist">
+          <button type="button" class="grading-tab-btn active" data-grading-tab="landmarks">랜드마크 오차/교정</button>
+          <button type="button" class="grading-tab-btn" data-grading-tab="measurements">주요 계측치 오차</button>
+        </div>
+
+        <div class="grading-tab-pane active" data-grading-pane="landmarks">
+          <table class="meas-table" aria-label="랜드마크 오차 표">
+            <thead>
+              <tr>
+                <th style="width: 40%;">랜드마크</th>
+                <th style="width: 34%; text-align: right;">오차/이동</th>
+                <th style="width: 26%; text-align: center;">판정</th>
+              </tr>
+            </thead>
+            <tbody id="grading-lm-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="grading-tab-pane" data-grading-pane="measurements">
+          <table class="meas-table" aria-label="주요 계측치 오차 표">
+            <thead>
+              <tr>
+                <th style="width: 40%;">항목</th>
+                <th style="width: 20%; text-align: right;">학생</th>
+                <th style="width: 20%; text-align: right;">정답</th>
+                <th style="width: 20%; text-align: right;">오차</th>
+              </tr>
+            </thead>
+            <tbody id="grading-meas-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- 공통 채점 입력 및 내보내기 -->
+        <div class="grading-feedback-box">
+          <div class="grading-score-row">
+            <label for="grading-score-input">점수</label>
+            <input type="number" id="grading-score-input" class="analysis-input mono-val" placeholder="0 ~ 100" min="0" max="100" step="0.5" disabled>
+          </div>
+          <textarea id="grading-comment-input" class="grading-textarea" placeholder="관리자 피드백 코멘트 입력 (자동 저장)" disabled></textarea>
+          <div class="grading-export-row">
+            <button type="button" id="btn-export-grading-csv" class="btn btn-secondary">전체 채점표 CSV</button>
+            <button type="button" id="btn-export-feedback-png" class="btn btn-primary">교정 화면 PNG</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 제출 완료 모달 -->
+  <div id="submission-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="submission-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="submission-modal-title" class="modal-title">과제 파일 저장 완료</h3>
+        <button type="button" id="btn-close-submission-modal-x" class="btn btn-outline" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-body">
+        <p>아래 파일명으로 제출 파일이 다운로드되었습니다. 클래스룸 과제 제출란에 이 파일을 첨부하여 제출하세요.</p>
+        <div id="submission-modal-filename" class="modal-filename-box mono-val">-</div>
+      </div>
+      <div class="modal-footer">
+        <a id="submission-classroom-link" class="btn btn-primary modal-classroom-link hidden" href="#" target="_blank" rel="noopener noreferrer">클래스룸 열기</a>
+        <button type="button" id="btn-close-submission-modal" class="btn btn-secondary">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js?v=5"></script>
+</body>
+</html>
