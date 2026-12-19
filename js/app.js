@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (hudHint) {
         const a = state.analysis;
         const sexLabel = a.sex === 'M' ? '남(M)' : '여(F)';
-        hudHint.textContent = `분석 모음: ${a.activeSet} · 정상치 기준: ${sexLabel} ${a.age}세 · 표 행 클릭 시 캔버스 강조`;
+        hudHint.textContent = `분석 모음: ${a.activeSet} · 평균 기준: ${sexLabel} ${a.age}세 · 표 행 클릭 시 캔버스 강조`;
       }
     }
   }

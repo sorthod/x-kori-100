@@ -1,4 +1,3 @@
-// js/measurement.js
 import {
   clamp,
   exportCanvasWithHeaderPng,
@@ -273,7 +272,7 @@ export class MeasurementController {
       });
     });
 
-    // 3. 하위 탭 1 [계측·정상치]: 정상치 숨기기 & 강조 해제
+    // 3. 하위 탭 1 [계측·평균]: 평균 숨기기 & 강조 해제
     this.els.chkHideNorms?.addEventListener('change', (e) => {
       const hide = Boolean(e.target.checked);
       window.appState.analysis.hideNorms = hide;
@@ -966,7 +965,7 @@ export class MeasurementController {
   }
 
   // =========================================================
-  // 4. 정상치(Norm) 연령 보간 및 Z-score 엔진
+  // 4. 평균(Norm) 연령 보간 및 Z-score 엔진
   // =========================================================
   _interp1d(x, xs, ys) {
     if (!xs.length || xs.length !== ys.length) return null;
@@ -1720,7 +1719,7 @@ export class MeasurementController {
   }
 
   // =========================================================
-  // 7. 하위 탭 1 [계측·정상치] & 하위 탭 2 [기준선] 렌더링
+  // 7. 하위 탭 1 [계측·평균] & 하위 탭 2 [기준선] 렌더링
   // =========================================================
   formatValue(val, unit) {
     return fmt(val, unit === 'ratio' ? 2 : 1, '-');
@@ -1918,7 +1917,7 @@ export class MeasurementController {
       return;
     }
     if (!a.showStandardProfilogram && !a.showPatientProfilogram) {
-      noticeEl.textContent = '정상치 및 환자 프로필로그람 표시가 모두 꺼져 있습니다.';
+      noticeEl.textContent = '평균 및 환자 프로필로그람 표시가 모두 꺼져 있습니다.';
       return;
     }
 
@@ -1946,7 +1945,7 @@ export class MeasurementController {
 
     if (!aligned.ok) {
       if (aligned.reason === 'no_calibration') {
-        noticeEl.textContent = '1단계 캘리브레이션(mm/px)이 완료되어야 정상치 프로필로그람을 중첩할 수 있습니다.';
+        noticeEl.textContent = '1단계 캘리브레이션(mm/px)이 완료되어야 평균 프로필로그람을 중첩할 수 있습니다.';
       } else if (aligned.reason === 'missing_pts' && aligned.missingPts?.length > 0) {
         noticeEl.textContent =
           `${planeLabel} (at ${aligned.originPt}) 정합을 위해 3단계에서 ${aligned.missingPts.join(', ')} 계측점을 지정해주세요.`;
@@ -2137,7 +2136,7 @@ export class MeasurementController {
         this._drawProfilogramPolygon(
           ctx,
           aligned.points,
-          '#38BDF8',
+          '#3B82F6',
           1.8,
           [6, 4],
           aligned.refLine,
@@ -2148,7 +2147,7 @@ export class MeasurementController {
     }
 
     if (a.showPatientProfilogram && Object.keys(patPts).length >= 2) {
-      this._drawProfilogramPolygon(ctx, patPts, '#FBBF24', 2.0, [], '', 1.0, '');
+      this._drawProfilogramPolygon(ctx, patPts, '#EF4444', 2.0, [], '', 1.0, '');
     }
   }
 
@@ -2248,7 +2247,7 @@ export class MeasurementController {
 
       ctx.beginPath();
       ctx.arc(so.x, so.y, 7.5, 0, Math.PI * 2);
-      ctx.strokeStyle = '#38BDF8';
+      ctx.strokeStyle = '#60A5FA';
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
@@ -2257,7 +2256,7 @@ export class MeasurementController {
       ctx.lineTo(so.x + 10, so.y);
       ctx.moveTo(so.x, so.y - 10);
       ctx.lineTo(so.x, so.y + 10);
-      ctx.strokeStyle = '#38BDF8';
+      ctx.strokeStyle = '#60A5FA';
       ctx.lineWidth = 1.2;
       ctx.stroke();
 

@@ -365,7 +365,7 @@
         </div>
       </div>
 
-      <!-- 4단계: 통합 계측·분석 (계측·정상치 / 기준선 / 프로필로그람) -->
+      <!-- 4단계: 통합 계측·분석 (계측·평균 / 기준선 / 프로필로그람) -->
       <div class="step-panel" data-step-panel="4">
         <div class="panel-header">
           <h2 class="panel-title">4. 계측·분석 (Analysis)</h2>
@@ -382,30 +382,30 @@
             <select id="meas-set-select" class="analysis-select"></select>
           </div>
           <div class="analysis-common-row">
-            <span class="analysis-inline-label">적용 정상치 기준</span>
+            <span class="analysis-inline-label">적용 평균 기준</span>
             <span id="analysis-demo-summary" class="analysis-demo-chip mono-val">여(F) · 18.5세</span>
           </div>
         </div>
 
         <!-- 3개 하위 탭 네비게이션 -->
         <div class="analysis-subtabs" role="tablist" aria-label="계측 분석 하위 탭">
-          <button type="button" class="analysis-subtab-btn active" data-analysis-tab="table" role="tab" aria-selected="true">계측·정상치</button>
+          <button type="button" class="analysis-subtab-btn active" data-analysis-tab="table" role="tab" aria-selected="true">계측·평균</button>
           <button type="button" class="analysis-subtab-btn" data-analysis-tab="lines" role="tab" aria-selected="false">기준선</button>
           <button type="button" class="analysis-subtab-btn" data-analysis-tab="profilogram" role="tab" aria-selected="false">프로필로그람</button>
         </div>
 
-        <!-- 하위 탭 1: 계측·정상치 -->
+        <!-- 하위 탭 1: 계측·평균 -->
         <div class="analysis-subpane active" data-analysis-pane="table" role="tabpanel">
           <div class="analysis-control-row">
             <label class="analysis-check-label">
               <input type="checkbox" id="chk-hide-norms">
-              정상치 숨기기
+              평균 숨기기
             </label>
             <button type="button" id="btn-meas-clear-select" class="btn btn-outline analysis-mini-btn">강조 해제</button>
           </div>
 
           <div class="meas-table-wrap">
-            <table id="meas-table" class="meas-table" aria-label="통합 계측 및 정상치 비교 표">
+            <table id="meas-table" class="meas-table" aria-label="통합 계측 및 평균 비교 표">
               <thead>
                 <tr>
                   <th class="col-name" style="width: 34%;">항목</th>
@@ -445,7 +445,7 @@
             <div class="prof-toggle-grid">
               <label class="analysis-check-label">
                 <input type="checkbox" id="chk-prof-standard" checked>
-                정상치 프로필로그람
+                평균 프로필로그람
               </label>
               <label class="analysis-check-label">
                 <input type="checkbox" id="chk-prof-patient" checked>
@@ -471,7 +471,7 @@
 
           <div class="prof-control-card">
             <div class="prof-slider-header">
-              <label for="slider-prof-opacity" class="prof-section-label">정상치 프로필로그람 투명도</label>
+              <label for="slider-prof-opacity" class="prof-section-label">평균 프로필로그람 투명도</label>
               <span id="val-prof-opacity" class="mono-val prof-opacity-readout">75%</span>
             </div>
             <input type="range" id="slider-prof-opacity" class="prof-opacity-slider" min="10" max="100" value="75" step="5">
@@ -479,8 +479,8 @@
 
           <div class="prof-control-card">
             <div class="prof-legend-row">
-              <span><i class="prof-dot" style="background:#38BDF8;"></i>정상치 (한국인 표준)</span>
-              <span><i class="prof-dot" style="background:#FBBF24;"></i>환자</span>
+              <span><i class="prof-dot" style="background:#3B82F6;"></i>평균 (한국인 표준)</span>
+              <span><i class="prof-dot" style="background:#EF4444;"></i>환자</span>
             </div>
             <div id="prof-scale-notice" class="prof-notice">-</div>
           </div>
