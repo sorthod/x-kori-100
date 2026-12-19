@@ -12,7 +12,7 @@ import {
   isEditableElement,
   normalizePoint,
   sanitizeFilenamePart
-} from './utils.js?v=5';
+} from './utils.js?v=6';
 
 const AUTOSAVE_KEY = 'soxs_edu_autosave_v1';
 const AUTOSAVE_DEBOUNCE_MS = 800;

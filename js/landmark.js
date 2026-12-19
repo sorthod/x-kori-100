@@ -1,5 +1,5 @@
 // js/landmark.js
-import { clamp, fmt, isEditableElement } from './utils.js?v=5';
+import { clamp, fmt, isEditableElement } from './utils.js?v=6';
 
 const LANDMARK_GROUPS = [
   {

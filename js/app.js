@@ -1,11 +1,11 @@
 // js/app.js
-import { clamp, fmt } from './utils.js?v=5';
-import { CanvasController } from './canvas.js?v=5';
-import { CalibrationController } from './calibration.js?v=5';
-import { TracingController, createInitialTracingsState } from './tracing.js?v=5';
-import { LandmarkController } from './landmark.js?v=5';
-import { MeasurementController, createInitialAnalysisState } from './measurement.js?v=5';
-import { GradingController } from './grading.js?v=5';
+import { clamp, fmt } from './utils.js?v=6';
+import { CanvasController } from './canvas.js?v=6';
+import { CalibrationController } from './calibration.js?v=6';
+import { TracingController, createInitialTracingsState } from './tracing.js?v=6';
+import { LandmarkController } from './landmark.js?v=6';
+import { MeasurementController, createInitialAnalysisState } from './measurement.js?v=6';
+import { GradingController } from './grading.js?v=6';
 
 function createInitialState() {
   return {
@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================
   async function loadCurriculumOnce() {
     try {
-      const response = await fetch('./data/curriculum_config.json?v=5');
+      const response = await fetch('./data/curriculum_config.json?v=6');
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }

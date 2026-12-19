@@ -1,5 +1,5 @@
 // js/canvas.js
-import { clamp, isEditableElement } from './utils.js?v=5';
+import { clamp, isEditableElement } from './utils.js?v=6';
 
 const HUD_BAR_HEIGHT_PX = 26;
 

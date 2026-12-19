@@ -1,5 +1,5 @@
 // js/tracing.js
-import { clamp, dist2D, fmt, isEditableElement, pointToSegmentDist } from './utils.js?v=5';
+import { clamp, dist2D, fmt, isEditableElement, pointToSegmentDist } from './utils.js?v=6';
 
 export const TRACING_SECTIONS = [
   {
