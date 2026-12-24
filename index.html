@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>x-kori-100 | 2D 측모 두부방사선 계측 교육</title>
+  <title>두부계측 실습</title>
   <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
@@ -103,9 +103,14 @@
     <section class="canvas-section">
       <!-- 캔버스 상단 영상 툴바 (40px) -->
       <div class="image-toolbar">
-        <div class="toolbar-group">
+        <div class="toolbar-group toolbar-sample-group" id="toolbar-sample-group">
           <input type="file" id="file-input" accept="image/jpeg, image/png" hidden>
           <button type="button" id="btn-load-image" class="tool-btn tool-btn-accent">이미지 불러오기</button>
+          <select id="sample-case-select" class="toolbar-select" aria-label="견본 케이스 선택" disabled>
+            <option value="">견본 케이스...</option>
+          </select>
+          <button type="button" id="btn-sample-tray-toggle" class="tool-btn hidden" title="견본 이미지 트레이 열기/닫기">견본 사진</button>
+          <button type="button" id="btn-sample-auto-assign" class="tool-btn tool-btn-accent hidden" title="선택한 케이스를 캔버스에 바로 불러오기">바로 불러오기</button>
         </div>
 
         <div class="toolbar-divider"></div>
@@ -149,6 +154,15 @@
         </div>
       </div>
 
+      <div id="sample-case-tray" class="sample-tray hidden" aria-label="견본 케이스 이미지 목록">
+        <div class="sample-tray-header">
+          <span id="sample-tray-case-name" class="sample-tray-title">Case 1</span>
+          <span class="sample-tray-hint">사진을 클릭하거나 아래 캔버스로 끌어놓아 불러오세요 (성별·연령은 상단에서 직접 선택)</span>
+          <button type="button" id="btn-sample-tray-close" class="tool-btn" title="트레이 닫기">닫기</button>
+        </div>
+        <div id="sample-tray-items" class="sample-tray-items"></div>
+      </div>
+
       <!-- 방사선 영상 캔버스 영역 -->
       <div id="canvas-container" class="canvas-container">
         <canvas id="ceph-canvas"></canvas>
@@ -160,6 +174,16 @@
             <p class="empty-desc">JPG 또는 PNG 형식의 측모 두부방사선 영상을 불러와 계측 실습을 시작하세요.</p>
             <button type="button" id="btn-empty-load" class="btn btn-primary">이미지 파일 선택</button>
             <p class="empty-drop-hint">또는 이미지 파일을 이 영역으로 드래그 앤 드롭하세요.</p>
+
+            <div id="empty-sample-box" class="empty-sample-box hidden">
+              <div class="empty-sample-divider"><span>또는 견본 케이스 불러오기</span></div>
+              <div class="empty-sample-row">
+                <select id="empty-sample-select" class="analysis-select" aria-label="빈 화면 견본 케이스 선택">
+                  <option value="">견본 케이스 선택...</option>
+                </select>
+                <button type="button" id="btn-empty-sample-load" class="btn btn-secondary" disabled>열기</button>
+              </div>
+            </div>
           </div>
         </div>
 
